@@ -10,8 +10,8 @@
 
 ### 功能
 
-- 仅匹配 `google.com`、`www.google.com`、`google.com.hk`、`www.google.com.hk` 的 `/search` 路径（HTTP/HTTPS，包含查询参数）。
-- 当 Chrome 记录匹配网址后，通过 `chrome.history.deleteUrl()` 删除对应的历史网址。
+- 匹配 `google.com`、`google.com.hk`、`google.com.tw`、`google.co.jp`、`google.co.uk` 等受支持域名及其 `www` 版本。完整列表见 `background.js`。
+- 当 Chrome 记录带有非空 `q` 参数的 HTTP/HTTPS `/search` 网址后，删除对应的历史网址。删除失败时最多再试两次。
 - 不使用远程服务、第三方依赖或配置同步存储。
 - 默认**不扫描或清除安装前的历史记录**。
 
@@ -26,15 +26,15 @@
 ### 验证方法
 
 1. 在 Google 搜索一个测试关键词。
-2. 打开 `chrome://history`，检查对应的 `google.com/search` or `google.com.hk/search` 或 `google.com.hk/search` 页面是否已被删除。
+2. 打开 `chrome://history`，用刚才的测试关键词检查对应的搜索结果页是否已被删除。
 3. 访问其他网站并确认其浏览记录仍保留。
 
 ### 隐私与限制
 
 - 扩展**只申请 `history` 权限**。Chrome 的历史权限可访问完整浏览记录，虽然本扩展代码仅针对特定 Google 搜索网址执行删除操作。
 - 扩展**先收到 Chrome 已记录的历史事件，再执行删除**；无法阻止历史条目短暂产生，也不保证每次删除一定成功。
-- 仅匹配 `google.com`、`www.google.com`、`google.com.hk` 和 `www.google.com.hk` 的 `/search` 页面；不匹配其他国家域名，也不匹配所有可能的 Google 搜索入口。Google 首页（如 `https://www.google.com.hk/`）不会被删除。
-- **不会清除 Google 账号内的搜索活动、Google 搜索建议、浏览器缓存或其他搜索服务端数据**。
+- 删除范围限于支持域名上带有搜索词的 `/search` 网址。Google 首页、其他 Google 服务和第三方网页仍保留在浏览历史中。
+- 浏览器历史清理可能减少来自本机的搜索建议。Chrome 建议列表的显示和 Google 账号中的活动由 Chrome 和 Google 分别管理。
 - `chrome.history.deleteUrl()` 针对完整网址删除历史条目；如某个相同网址曾被访问多次，可能一并移除该网址对应的历史访问记录。
 - 本扩展不发送网络请求，但 Google 搜索本身仍会将查询发送给 Google。
 
@@ -52,8 +52,8 @@ A minimal, auditable Chrome Manifest V3 extension that removes **newly visited G
 
 ### Features
 
-- Matches `http(s)://google.com/search` and `http(s)://www.google.com/search` (including query parameters).
-- Uses `chrome.history.deleteUrl()` after Chrome reports a matching history visit.
+- Matches HTTP and HTTPS `/search` URLs with a nonempty `q` parameter on Google domains listed in `background.js`, including their `www` hosts.
+- Uses `chrome.history.deleteUrl()` after Chrome reports a matching history visit, with up to two retries on error.
 - No remote services, third-party dependencies, or synced configuration storage.
 - Does **not scan or erase historical visits** from before installation.
 
@@ -68,15 +68,15 @@ A minimal, auditable Chrome Manifest V3 extension that removes **newly visited G
 ### Testing
 
 1. Search for a test phrase on Google.
-2. Visit `chrome://history` and check whether the matching `google.com/search` or `google.com.hk/search` URL was removed.
+2. Visit `chrome://history` and use the test phrase to check whether the search results URL was removed.
 3. Visit another website and verify its history remains available.
 
 ### Privacy and limitations
 
 - The extension requests **only the `history` permission**. This permission gives broad access to browsing history, even though the source code deletes only narrowly matched Google Search URLs.
 - Deletion occurs **after a history entry is created**, so the URL may exist briefly and removal is not guaranteed to succeed in every situation.
-- Only `/search` on `google.com` and `www.google.com` is supported; country-specific Google domains and other search entry points are not covered.
-- It **does not clear Google Account activity, Google autocomplete suggestions, browser cache, or server-side search data**.
+- The extension removes matching search results URLs. Google homepages, other Google services, and third-party pages stay in browsing history.
+- Removing local history entries may reduce local suggestions. Chrome suggestions and Google Account activity have their own settings.
 - `chrome.history.deleteUrl()` deletes history for the URL; multiple prior visits to the exact same URL may be removed together.
 - The extension makes no network requests. Google Search itself still transmits searches to Google.
 
